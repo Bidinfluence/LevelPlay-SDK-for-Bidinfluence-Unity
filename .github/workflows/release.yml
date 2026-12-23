@@ -1,0 +1,94 @@
+# GitHub Release on push of tag v* (UPM: com.bidinfluence.levelplay).
+# package.json, bridge constants, and native adapter strings must match the tag without "v".
+
+name: Release (GitHub)
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Parse semver from tag
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        run: |
+          TAG="${GITHUB_REF#refs/tags/v}"
+          echo "RELEASE_VERSION=$TAG" >> "$GITHUB_ENV"
+          echo "Release version: $TAG"
+
+      - name: "Verify package.json, C#, and native strings match tag"
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        run: |
+          set -euo pipefail
+          TAG="$RELEASE_VERSION"
+          PKG=$(python3 -c "import json; print(json.load(open('package.json'))['version'])")
+          echo "package.json version: $PKG"
+          test "$PKG" = "$TAG" || { echo "::error::package.json version ($PKG) != tag ($TAG)"; exit 1; }
+
+          grep -Fq "public const string AdapterVersion = \"$TAG\";" Runtime/LevelPlay/BidinfluenceLevelPlayBridgeConstants.cs || \
+            { echo "::error::BidinfluenceLevelPlayBridgeConstants.AdapterVersion is not $TAG"; exit 1; }
+
+          grep -Fq "ADAPTER_VERSION = \"$TAG\";" Runtime/Plugins/Android/com/ironsource/adapters/custom/bidinfluence/BidinfluenceUnityCustomAdapter.java || \
+            { echo "::error::Android ADAPTER_VERSION is not $TAG"; exit 1; }
+          grep -Fq "SDK_VERSION = \"$TAG\";" Runtime/Plugins/Android/com/ironsource/adapters/custom/bidinfluence/BidinfluenceUnityCustomAdapter.java || \
+            { echo "::error::Android SDK_VERSION is not $TAG"; exit 1; }
+
+          grep -Fq "kBidinfluenceLP_AdapterVersion = @\"$TAG\";" Runtime/Plugins/iOS/BidinfluenceLevelPlayAdapterShared.h || \
+            { echo "::error::iOS kBidinfluenceLP_AdapterVersion is not $TAG"; exit 1; }
+          grep -Fq "kBidinfluenceLP_NetworkSdkVersion = @\"$TAG\";" Runtime/Plugins/iOS/BidinfluenceLevelPlayAdapterShared.h || \
+            { echo "::error::iOS kBidinfluenceLP_NetworkSdkVersion is not $TAG"; exit 1; }
+
+          echo "OK: all version sources match $TAG"
+
+      - name: Validate package.json JSON
+        run: python3 -c "import json; json.load(open('package.json'))"
+
+      - name: Build package archive (no .git)
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        run: |
+          set -euo pipefail
+          NAME="LevelPlay-SDK-Unity-${RELEASE_VERSION}"
+          zip -r "$NAME.zip" . -x ".git/*" -x "$NAME.zip"
+          echo "ZIP_NAME=$NAME.zip" >> "$GITHUB_ENV"
+          ls -la "$NAME.zip"
+
+      - name: GitHub Release
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: com.bidinfluence.levelplay ${{ env.RELEASE_VERSION }}
+          generate_release_notes: true
+          files: ${{ env.ZIP_NAME }}
+          body: |
+            ## Unity Package Manager
+
+            Add the dependency in `Packages/manifest.json`:
+
+            ```json
+            "com.bidinfluence.levelplay": "https://github.com/${{ github.repository }}.git#${{ github.ref_name }}"
+            ```
+
+            Or use **Package Manager → Add package from git URL** with the same URL and branch/tag **`${{ github.ref_name }}`**.
+
+            Requires **`com.bidinfluence.sdk`** and a LevelPlay distribution (e.g. **`com.unity.services.levelplay`**) — see [README](https://github.com/${{ github.repository }}/blob/${{ github.ref_name }}/README.md).
+
+            Package version (UPM): **`${{ env.RELEASE_VERSION }}`** — must match the tag.
+
+            This release includes ZIP **`${{ env.ZIP_NAME }}`** (repository contents without `.git`).
+
+            Documentation: [README](https://github.com/${{ github.repository }}/blob/${{ github.ref_name }}/README.md), [LEVELPLAY](https://github.com/${{ github.repository }}/blob/${{ github.ref_name }}/Documentation~/LEVELPLAY.md).

@@ -1,0 +1,20 @@
+{
+  "name": "BidinfluenceLevelPlay.Editor",
+  "rootNamespace": "BidinfluenceSDK.LevelPlay.Editor",
+  "references": [
+    "BidinfluenceLevelPlay",
+    "BidinfluenceSDK",
+    "BidinfluenceSDK.Android.Editor"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

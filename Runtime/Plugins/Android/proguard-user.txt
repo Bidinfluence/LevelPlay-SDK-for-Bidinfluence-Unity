@@ -1,0 +1,15 @@
+# LevelPlay instantiates Unity custom adapters by reflection.
+# Keep only the public entry types and NetworkSettings constructors.
+# Do not add package-wide keep rules for the entire Bidinfluence namespace.
+-keep class com.ironsource.adapters.custom.bidinfluence.BidinfluenceUnityCustomAdapter {
+    public <init>(com.ironsource.mediationsdk.model.NetworkSettings);
+}
+-keep class com.ironsource.adapters.custom.bidinfluence.BidinfluenceUnityCustomBanner {
+    public <init>(com.ironsource.mediationsdk.model.NetworkSettings);
+}
+-keep class com.ironsource.adapters.custom.bidinfluence.BidinfluenceUnityCustomInterstitial {
+    public <init>(com.ironsource.mediationsdk.model.NetworkSettings);
+}
+-keep class com.ironsource.adapters.custom.bidinfluence.BidinfluenceUnityCustomRewardedVideo {
+    public <init>(com.ironsource.mediationsdk.model.NetworkSettings);
+}

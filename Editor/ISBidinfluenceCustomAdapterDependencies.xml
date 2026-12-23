@@ -1,0 +1,49 @@
+<!--
+  EDM4U (External Dependency Manager for Unity) dependency descriptor for
+  com.bidinfluence.levelplay.
+
+  Unity LevelPlay custom adapters in this package are Unity-bridge sources
+  (BidinfluenceUnityCustom* / ISBidinfluenceCustom* + UnitySendMessage). They are NOT
+  interchangeable with the pure-native LevelPlay adapters:
+
+    Android Maven (native apps): com.bidinfluence:levelplay-bidinfluence-adapter
+    iOS CocoaPods (native apps): LevelPlayMediationBidinfluenceAdapter
+
+  Until a Unity-flavored Maven/CocoaPods artifact that preserves the C# bridge is
+  published, androidPackages / iosPods stay empty and Runtime/Plugins ships the
+  Unity adapter sources. Do not enable the native coordinates below for Unity
+  mediation — they call BidinfluenceSDK directly and skip BidinfluenceLevelPlayBridge.
+
+  Core Bidinfluence Android AARs remain bundled under Runtime/Plugins/Android/ with
+  PluginImporter Android disabled; BidinfluenceLevelPlayAndroidGradlePostprocessor
+  copies exactly one flavor (Lite / WebView / LegacyMedia / Full) into
+  unityLibrary/libs/. EDM4U cannot pick a single feature-set flavor at export
+  time, so those AARs are intentionally local until feature-set-aware resolution
+  exists. Target Maven pins when migrating (do not add both at once):
+
+    com.bidinfluence:bidinfluence-sdk-lite-no-video:1.0.0
+    com.bidinfluence:bidinfluence-sdk-full-video:1.0.0
+
+  Keep package.json, README.md, CHANGELOG.md, and LevelPlayAdapterPackageInfo
+  NativeAndroidBidinfluenceSdkVersion synchronized with any pin changes here.
+-->
+<dependencies>
+  <androidPackages>
+    <!-- Reserved: Unity-flavored LevelPlay adapter AAR when published.
+         Example (do not uncomment until Unity bridge artifact exists):
+    <androidPackage spec="com.bidinfluence:levelplay-bidinfluence-unity-adapter:1.0.0">
+      <repositories>
+        <repository>https://repo.maven.apache.org/maven2</repository>
+      </repositories>
+    </androidPackage>
+    -->
+  </androidPackages>
+
+  <iosPods>
+    <!-- Reserved: Unity-flavored LevelPlay adapter pod when published.
+         Native-only pod LevelPlayMediationBidinfluenceAdapter must not replace
+         Runtime/Plugins/iOS bridge sources for Unity mediation.
+    <iosPod name="LevelPlayMediationBidinfluenceUnityAdapter" version="1.0.0" />
+    -->
+  </iosPods>
+</dependencies>

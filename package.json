@@ -1,0 +1,23 @@
+{
+  "name": "com.bidinfluence.levelplay",
+  "version": "1.0.0",
+  "displayName": "Bidinfluence LevelPlay Adapter",
+  "description": "Bidinfluence custom adapter bridge for Unity LevelPlay mediation. Companion package for com.bidinfluence.sdk (peer). Does not include the official Unity LevelPlay SDK.",
+  "unity": "2022.3",
+  "keywords": [
+    "advertising",
+    "ads",
+    "mediation",
+    "bidinfluence",
+    "levelplay",
+    "ironsource"
+  ],
+  "author": {
+    "name": "Bidinfluence",
+    "email": "support@bidinfluence.com",
+    "url": "https://bidinfluence.com"
+  },
+  "dependencies": {
+    "com.bidinfluence.sdk": "1.0.0"
+  }
+}
